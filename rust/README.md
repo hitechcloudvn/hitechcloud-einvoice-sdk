@@ -4,7 +4,7 @@ Official Rust SDK for HiTechCloud eInvoice Connect. Async (Tokio + reqwest with 
 
 ```toml
 [dependencies]
-hitechcloud-einvoice = "0.1"
+hitechcloud-einvoice = "0.2"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 

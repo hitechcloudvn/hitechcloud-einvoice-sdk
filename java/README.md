@@ -1,6 +1,6 @@
 # HiTechCloud eInvoice Connect — Java SDK
 
-Maven coordinates: `vn.hitechcloud:hitechcloud-einvoice:0.1.0` (Java 17+).
+Maven coordinates: `vn.hitechcloud:hitechcloud-einvoice:0.2.0` (Java 17+).
 
 ```java
 EinvoiceClient client = ClientOptions.builder()
