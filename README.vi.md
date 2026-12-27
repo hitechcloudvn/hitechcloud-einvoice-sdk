@@ -32,18 +32,18 @@ Mọi tuỳ chọn đều truyền được vào hàm tạo client. Mỗi yêu c
 
 ## Cài đặt
 
-Gói được build và đính kèm trong từng [GitHub release](https://github.com/hitechcloudvn/hitechcloud-einvoice-sdk/releases); việc đăng lên npm, PyPI, Packagist, Maven Central, NuGet, RubyGems, crates.io đã chuẩn bị sẵn và sẽ bật khi có token registry.
+Gói được build và đính kèm trong từng [GitHub release](https://github.com/hitechcloudvn/hitechcloud-einvoice-sdk/releases); gói PHP có trên Packagist, crate Rust có trên crates.io; việc đăng lên npm, PyPI, Maven Central, NuGet, RubyGems đã chuẩn bị sẵn và sẽ bật khi có token registry.
 
 | Ngôn ngữ | Cài đặt |
 |---|---|
 | TypeScript / JavaScript (Node.js 18+) | `npm install https://github.com/hitechcloudvn/hitechcloud-einvoice-sdk/releases/download/v0.1.0/hitechcloud-einvoice-0.1.0.tgz` |
 | Python 3.10+ | `pip install "hitechcloud-einvoice @ git+https://github.com/hitechcloudvn/hitechcloud-einvoice-sdk@v0.1.0#subdirectory=python"` |
 | Go 1.21+ | `go get github.com/hitechcloudvn/hitechcloud-einvoice-sdk/go@v0.1.0` |
-| PHP 8.1+ | thêm `{"type": "vcs", "url": "https://github.com/hitechcloudvn/hitechcloud-einvoice-sdk"}` vào `repositories`, rồi `composer require hitechcloud/einvoice-sdk:^0.1` |
+| PHP 8.1+ | `composer require hitechcloud/einvoice-sdk` ([Packagist](https://packagist.org/packages/hitechcloud/einvoice-sdk)) |
 | Java 17+ | tải `hitechcloud-einvoice-0.1.0.jar` trong release (Maven `vn.hitechcloud:hitechcloud-einvoice:0.1.0` khi đã đăng) |
 | C# / .NET 8 | tải `HiTechCloud.Einvoice.0.1.0.nupkg` trong release (`dotnet add package HiTechCloud.Einvoice` khi đã đăng) |
 | Ruby 3.1+ | `gem "hitechcloud-einvoice", git: "https://github.com/hitechcloudvn/hitechcloud-einvoice-sdk", tag: "v0.1.0", glob: "ruby/*.gemspec"` |
-| Rust (stable) | `hitechcloud-einvoice = { git = "https://github.com/hitechcloudvn/hitechcloud-einvoice-sdk", tag = "v0.1.0" }` |
+| Rust (stable) | `cargo add hitechcloud-einvoice` ([crates.io](https://crates.io/crates/hitechcloud-einvoice)) |
 
 Ví dụ nhanh cho từng ngôn ngữ có trong [README.md](README.md#quick-start) và thư mục `examples/` của mỗi ngôn ngữ.
 
