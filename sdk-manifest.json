@@ -1,0 +1,242 @@
+{
+  "key": "einvoice",
+  "title": "HiTechCloud eInvoice Connect",
+  "summary_en": "Create and publish e-invoices from your own software under YOUR OWN e-invoice provider (MISA meInvoice) account. HiTechCloud only provides the connection software and never issues invoices on your behalf; there is no sandbox — every publish is a real invoice.",
+  "summary_vi": "Tạo và phát hành hoá đơn điện tử từ phần mềm của bạn dưới tài khoản nhà cung cấp hoá đơn (MISA meInvoice) của CHÍNH bạn. HiTechCloud chỉ cung cấp phần mềm kết nối, không phát hành hoá đơn hộ; không có sandbox — mỗi lần phát hành là hoá đơn thật.",
+  "products": [
+    "/giai-phap-hitechcloud-pay-einvoice"
+  ],
+  "portal": "https://einvoice-connect.hitechcloud.vn",
+  "docs": "https://developers.hitechcloud.vn/tai-lieu/giai-phap-hitechcloud-pay-einvoice",
+  "base_url": "https://einvoice-connect-api.hitechcloud.vn/api/v1",
+  "env_prefix": "HITECHCLOUD_EINVOICE",
+  "auth": {
+    "type": "hmac",
+    "key_header": "X-Api-Key",
+    "timestamp_header": "X-Api-Timestamp",
+    "nonce_header": "X-Api-Nonce",
+    "signature_header": "X-Api-Signature",
+    "path_includes_base_path": true,
+    "timestamp_unit": "s",
+    "signature_encoding": "hex",
+    "canonical": "METHOD\\nREQUEST_TARGET\\nTS\\nNONCE\\nSHA256HEX(BODY)",
+    "canonical_notes": "HMAC-SHA256, key = UTF-8 bytes of the 64-char hex secret STRING (do NOT hex-decode it). REQUEST_TARGET = raw request target as sent: path including the /api/v1 prefix, plus '?' and raw query only when present (no sorting/re-encoding). TS = unix seconds, ±300 s. NONCE: server lowercases, requires ^[0-9a-f]{32,64}$ and signs the lowercased value — generate lowercase hex. Replay: per key until TS+600 s. SHA256HEX(BODY) = lowercase hex SHA-256 of raw body bytes. Signature compared case-insensitively; send lowercase hex.",
+    "key_hint": "eic_<16 hex> (key id) + 64-hex secret (shown once)"
+  },
+  "idempotency_header": null,
+  "error_format": "{\"ok\":false,\"error\":\"<code>\"}",
+  "response_envelope": "{\"ok\":true,\"data\":<object>}",
+  "endpoints": [
+    {
+      "query": [],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "id": "ping",
+      "group": "account",
+      "method": "GET",
+      "path": "/ping",
+      "summary_en": "Check the key; returns service status, monthly quota and usage.",
+      "summary_vi": "Kiểm tra khoá; trả trạng thái dịch vụ, hạn mức tháng và đã dùng."
+    },
+    {
+      "query": [],
+      "body": "json",
+      "body_fields": [
+        {
+          "name": "ref_id",
+          "type": "string",
+          "required": false,
+          "description": "Your id ^[A-Za-z0-9._-]{6,64}$; generated (uuid hex) if omitted — send it to make retries safe"
+        },
+        {
+          "name": "buyer",
+          "type": "object",
+          "required": true,
+          "description": "legal_name (≤400) or full_name (≤100) required; tax_code ^\\d{10}(-\\d{3})?$; address ≤400; code ≤50; phone ≤30; email ≤254; bank_account ≤50; bank_name ≤200"
+        },
+        {
+          "name": "lines",
+          "type": "array",
+          "required": true,
+          "description": "1–200 items {name (required, ≤500), code ≤50, unit ≤50, quantity number >0 ≤1e9 (default 1), unit_price number required |x|≤1e13 (negative = discount line), vat_rate: 0|5|8|10 (or '10%') | KCT | KKKNT}"
+        },
+        {
+          "name": "currency",
+          "type": "string",
+          "required": false,
+          "description": "ISO 4217, default VND"
+        },
+        {
+          "name": "exchange_rate",
+          "type": "number",
+          "required": false,
+          "description": "> 0; must be 1 for VND (default 1)"
+        },
+        {
+          "name": "inv_date",
+          "type": "string",
+          "required": false,
+          "description": "YYYY-MM-DD within ±31 days of today (default today)"
+        },
+        {
+          "name": "payment_method",
+          "type": "string",
+          "required": false,
+          "description": "≤50, default 'TM/CK'"
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "required": false,
+          "description": "≤255"
+        },
+        {
+          "name": "template_id",
+          "type": "string",
+          "required": false,
+          "description": "≤64; default from portal settings"
+        },
+        {
+          "name": "inv_series",
+          "type": "string",
+          "required": false,
+          "description": "≤10"
+        },
+        {
+          "name": "send_email",
+          "type": "boolean",
+          "required": false,
+          "description": "Provider emails the buyer on publish (only if buyer.email set)"
+        }
+      ],
+      "response": "json",
+      "idempotent": false,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "id": "createInvoice",
+      "group": "invoices",
+      "method": "POST",
+      "path": "/invoices",
+      "summary_en": "Create a draft invoice. Idempotent on ref_id: same ref_id returns the existing invoice with idempotent:true.",
+      "summary_vi": "Tạo hoá đơn nháp. Idempotent theo ref_id: gửi lại cùng ref_id trả hoá đơn cũ kèm idempotent:true."
+    },
+    {
+      "query": [],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "id": "getInvoice",
+      "group": "invoices",
+      "method": "GET",
+      "path": "/invoices/{ref_id}",
+      "summary_en": "Invoice details with your input and computed totals.",
+      "summary_vi": "Chi tiết hoá đơn kèm dữ liệu đầu vào và tổng tiền đã tính.",
+      "path_params": [
+        {
+          "name": "ref_id",
+          "pattern": "^[A-Za-z0-9._-]{6,64}$"
+        }
+      ]
+    },
+    {
+      "query": [],
+      "body": "json",
+      "body_fields": [
+        {
+          "name": "confirm",
+          "type": "boolean",
+          "required": true,
+          "description": "Must be literal true (else 422 confirm:required)"
+        },
+        {
+          "name": "expected_total",
+          "type": "number",
+          "required": true,
+          "description": "Exact total_amount you showed the user (tolerance 0.0001) else 409 expected_total:mismatch"
+        }
+      ],
+      "response": "json",
+      "idempotent": false,
+      "requires_idempotency_key": false,
+      "dangerous": true,
+      "id": "publishInvoice",
+      "group": "invoices",
+      "method": "POST",
+      "path": "/invoices/{ref_id}/publish",
+      "summary_en": "Publish the invoice under your own provider account (real, legally binding).",
+      "summary_vi": "Phát hành hoá đơn dưới tài khoản nhà cung cấp của bạn (hoá đơn thật, có giá trị pháp lý).",
+      "path_params": [
+        {
+          "name": "ref_id",
+          "pattern": "^[A-Za-z0-9._-]{6,64}$"
+        }
+      ]
+    },
+    {
+      "query": [],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "id": "refreshInvoiceStatus",
+      "group": "invoices",
+      "method": "POST",
+      "path": "/invoices/{ref_id}/status",
+      "summary_en": "Refresh the tax-authority status from the provider (tax_state pending|accepted|rejected).",
+      "summary_vi": "Cập nhật trạng thái cơ quan thuế từ nhà cung cấp (tax_state pending|accepted|rejected).",
+      "path_params": [
+        {
+          "name": "ref_id",
+          "pattern": "^[A-Za-z0-9._-]{6,64}$"
+        }
+      ]
+    },
+    {
+      "query": [
+        {
+          "name": "kind",
+          "required": false,
+          "type": "string",
+          "description": "pdf (default) | xml"
+        }
+      ],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "id": "downloadInvoiceFile",
+      "group": "invoices",
+      "method": "GET",
+      "path": "/invoices/{ref_id}/file",
+      "summary_en": "Download the published invoice as PDF or XML (JSON with content_base64).",
+      "summary_vi": "Tải hoá đơn đã phát hành dạng PDF hoặc XML (JSON có content_base64).",
+      "path_params": [
+        {
+          "name": "ref_id",
+          "pattern": "^[A-Za-z0-9._-]{6,64}$"
+        }
+      ],
+      "response_fields": [
+        "file_name",
+        "content_base64",
+        "mime"
+      ]
+    }
+  ],
+  "webhook": null,
+  "webhook_notes": "No webhooks in the code: poll GET /invoices/{ref_id} or POST /invoices/{ref_id}/status.",
+  "rate_limits_en": "60 requests/min per key, 120/min per source IP; edge 5 req/s per IP (burst 20). Default 300 published invoices/month, ≤200 lines per invoice, ≤500 open drafts. Body ≤ 512,000 bytes.",
+  "rate_limits_vi": "60 yêu cầu/phút mỗi khoá, 120/phút mỗi IP nguồn; biên 5 yêu cầu/giây/IP (burst 20). Mặc định 300 hoá đơn phát hành/tháng, ≤200 dòng mỗi hoá đơn, ≤500 bản nháp. Thân ≤ 512.000 byte.",
+  "sandbox": false
+}
