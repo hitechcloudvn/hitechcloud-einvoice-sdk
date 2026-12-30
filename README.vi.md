@@ -1,34 +1,32 @@
-> [English](README.md) | **Tiếng Việt**
+<p align="center"><img src="docs/presentation/images/banner-vi.png" alt="SDK HiTechCloud eInvoice Connect: Tạo và phát hành hoá đơn điện tử từ phần mềm của bạn bằng chính tài khoản MISA meInvoice"></p>
 
 # SDK HiTechCloud eInvoice Connect
+
+[English](README.md) · **Tiếng Việt**
+
+Bộ thư viện gọi HiTechCloud eInvoice Connect, phần mềm nối hệ thống của bạn với tài khoản hoá đơn điện tử bạn đã có (MISA meInvoice). Dành cho lập trình viên phần mềm bán hàng, tính phí hoặc ERP. Bạn cần khoá API, secret ký và ít nhất một IP được phép. HiTechCloud không phát hành hoá đơn hộ bạn.
+
+**Showcase**: [tính năng, luồng xử lý, thành phần](docs/presentation/SHOWCASE.vi.md) · **Bài giới thiệu**: [PowerPoint](docs/presentation/hitechcloud-einvoice-sdk-vi.pptx), [PDF](docs/presentation/hitechcloud-einvoice-sdk-vi.pdf)
+
+<p align="center"><img src="docs/presentation/images/features-vi.png" alt="Sáu lời gọi cho cả vòng đời hoá đơn: Tạo nháp trước; Phát hành có chủ đích; Làm mới trạng thái; Tệp PDF và XML; 11 client sinh tự động; Tự ký yêu cầu"></p>
+
+## Cách hoạt động
+
+<p align="center"><img src="docs/presentation/images/flow-vi.png" alt="Ping → Tạo nháp → Phát hành → Lưu tệp"></p>
+
+## Thông tin nhanh
 
 [![CI](https://github.com/hitechcloudvn/hitechcloud-einvoice-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/hitechcloudvn/hitechcloud-einvoice-sdk/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Tạo và phát hành hoá đơn điện tử từ phần mềm của bạn dưới tài khoản nhà cung cấp hoá đơn (MISA meInvoice) của CHÍNH bạn. HiTechCloud chỉ cung cấp phần mềm kết nối, không phát hành hoá đơn hộ; không có sandbox — mỗi lần phát hành là hoá đơn thật.
-
-Bộ SDK chính thức cho **HiTechCloud eInvoice Connect** bằng 11 ngôn ngữ: TypeScript, Python, Go, PHP, Java, C#, Ruby, Rust, Kotlin, Swift, Dart. Gồm 6 endpoint trong 2 nhóm, sinh từ cùng một manifest nên mọi ngôn ngữ hoạt động giống nhau.
-
-| | |
-|---|---|
+| Mục | Giá trị |
+| --- | --- |
 | URL gốc của API | `https://einvoice-connect-api.hitechcloud.vn/api/v1` |
 | Xác thực | Chữ ký HMAC-SHA256 trên từng yêu cầu (`X-Api-Key`, `X-Api-Timestamp`, `X-Api-Nonce`, `X-Api-Signature`) |
 | Cổng quản lý (tạo khoá, cấu hình) | <https://einvoice-connect.hitechcloud.vn> |
 | Tài liệu | <https://developers.hitechcloud.vn/tai-lieu/giai-phap-hitechcloud-pay-einvoice> |
 | Sản phẩm | [/giai-phap-hitechcloud-pay-einvoice](https://hitechcloud.vn/giai-phap-hitechcloud-pay-einvoice) |
 | Package Laravel | [hitechcloudvn/hitechcloud-einvoice-laravel](https://github.com/hitechcloudvn/hitechcloud-einvoice-laravel) |
-
-## Cấu hình
-
-| Biến môi trường | Ý nghĩa |
-|---|---|
-| `HITECHCLOUD_EINVOICE_URL` | URL gốc (mặc định `https://einvoice-connect-api.hitechcloud.vn/api/v1`) |
-| `HITECHCLOUD_EINVOICE_KEY` | Khoá API (eic_<16 hex> (key id) + 64-hex secret (shown once)) |
-| `HITECHCLOUD_EINVOICE_SECRET` | Secret dùng để ký yêu cầu (không bao giờ gửi đi) |
-
-Mọi tuỳ chọn đều truyền được vào hàm tạo client. Mỗi yêu cầu hết hạn sau 30 giây. SDK thử lại tối đa 3 lần: `429` với mọi phương thức, `502`/`503`/`504` hoặc lỗi mạng chỉ với yêu cầu idempotent (GET hoặc lời gọi được đánh dấu idempotent); tôn trọng `Retry-After`, nếu không có thì backoff mũ kèm jitter; nếu máy chủ yêu cầu chờ quá 30 giây thì trả lỗi ngay.
-
-**Ký yêu cầu.** Mỗi lần gửi (kể cả thử lại) dùng timestamp mới và nonce ngẫu nhiên 32 ký tự hex; chữ ký là HMAC-SHA256 dạng hex chữ thường, khoá bằng secret, trên chuỗi `METHOD\nTARGET\nTIMESTAMP\nNONCE\nBODY_SHA256`; TARGET là đường dẫn gồm cả `/api/v1` cộng `?query` nếu có, BODY_SHA256 là SHA-256 hex của đúng các byte thân yêu cầu. Máy chủ cho lệch giờ ±5 phút và từ chối nonce dùng lại.
 
 ## Cài đặt
 
@@ -48,7 +46,69 @@ Gói được build và đính kèm trong từng [GitHub release](https://github
 | Swift 5.9+ (iOS 15+, macOS 12+, Linux) | `.package(url: "https://github.com/hitechcloudvn/hitechcloud-einvoice-sdk.git", from: "0.2.0")`, product `HiTechCloudEinvoice` |
 | Dart 3.3+ / Flutter | `hitechcloud_einvoice: {git: {url: https://github.com/hitechcloudvn/hitechcloud-einvoice-sdk.git, path: dart, ref: v0.2.0}}` (`dart pub add hitechcloud_einvoice` khi đã lên pub.dev) |
 
-Ví dụ nhanh cho từng ngôn ngữ có trong [README.md](README.md#quick-start) và thư mục `examples/` của mỗi ngôn ngữ.
+## Bắt đầu nhanh
+
+**TypeScript**
+
+```ts
+import { Einvoice } from "hitechcloud-einvoice";
+
+const client = new Einvoice({ apiKey: process.env.HITECHCLOUD_EINVOICE_KEY, apiSecret: process.env.HITECHCLOUD_EINVOICE_SECRET });
+const result = await client.account.ping();
+```
+
+**Python**
+
+```python
+from hitechcloud_einvoice import Einvoice
+
+client = Einvoice()  # đọc HITECHCLOUD_EINVOICE_* từ biến môi trường
+result = client.account.ping()
+```
+
+**Go**
+
+```go
+client, err := einvoice.NewClient(einvoice.Options{}) // đọc HITECHCLOUD_EINVOICE_*
+result, err := client.Account.Ping(ctx)
+```
+
+**Kotlin**
+
+```kotlin
+val client = Einvoice() // đọc HITECHCLOUD_EINVOICE_*
+val result = client.account.ping() // suspend
+```
+
+**Swift**
+
+```swift
+let client = try Einvoice() // đọc HITECHCLOUD_EINVOICE_*
+let result = try await client.account.ping()
+```
+
+**Dart / Flutter**
+
+```dart
+final client = Einvoice(); // đọc HITECHCLOUD_EINVOICE_*
+final result = await client.account.ping();
+```
+
+Mỗi thư mục ngôn ngữ ([`typescript/`](typescript/), [`python/`](python/), [`go/`](go/), [`php/`](php/), [`java/`](java/), [`csharp/`](csharp/), [`ruby/`](ruby/), [`rust/`](rust/), [`kotlin/`](kotlin/), [`swift/`](swift/), [`dart/`](dart/)) có README riêng, một ví dụ và bộ kiểm thử.
+
+## Cấu hình
+
+| Biến môi trường | Ý nghĩa |
+|---|---|
+| `HITECHCLOUD_EINVOICE_URL` | URL gốc (mặc định `https://einvoice-connect-api.hitechcloud.vn/api/v1`) |
+| `HITECHCLOUD_EINVOICE_KEY` | Khoá API: mã khoá `eic_…`; secret 64 ký tự hex chỉ hiện một lần |
+| `HITECHCLOUD_EINVOICE_SECRET` | Secret dùng để ký yêu cầu (không bao giờ gửi đi) |
+
+Mọi tuỳ chọn đều truyền được vào hàm tạo client. Mỗi yêu cầu hết hạn sau 30 giây. SDK thử lại tối đa 3 lần: `429` với mọi phương thức, `502`/`503`/`504` hoặc lỗi mạng chỉ với yêu cầu idempotent (GET hoặc lời gọi được đánh dấu idempotent); tôn trọng `Retry-After`, nếu không có thì backoff mũ kèm jitter; nếu máy chủ yêu cầu chờ quá 30 giây thì trả lỗi ngay.
+
+**Ký yêu cầu.** Mỗi lần gửi (kể cả thử lại) dùng timestamp mới và nonce ngẫu nhiên 32 ký tự hex; chữ ký là HMAC-SHA256 dạng hex chữ thường, khoá bằng secret, trên chuỗi `METHOD\nTARGET\nTIMESTAMP\nNONCE\nBODY_SHA256`; TARGET là đường dẫn gồm cả `/api/v1` cộng `?query` nếu có, BODY_SHA256 là SHA-256 hex của đúng các byte thân yêu cầu. Máy chủ cho lệch giờ ±5 phút và từ chối nonce dùng lại.
+
+> Mỗi khoá bắt buộc có danh sách IP: 1 đến 10 dải CIDR công khai, không rộng hơn /24 với IPv4 hoặc /64 với IPv6, kiểm tra sau chữ ký (`403 ip_not_allowed`). Mỗi tài khoản tối đa 5 khoá. Sai khoá, timestamp, nonce hoặc chữ ký đều trả `401 unauthorized`; nonce dùng lại trả `401 replayed_nonce`.
 
 ## Danh sách endpoint
 
@@ -65,7 +125,7 @@ Gọi các đường dẫn khác bằng phương thức `request` chung của cl
 
 ## Lỗi
 
-Lỗi HTTP được ném thành lỗi có kiểu, mang `status`, mã lỗi `code` trong thân phản hồi, `message`, `body` và header: xác thực (401), không đủ quyền (403), không tìm thấy (404), xung đột (409), dữ liệu không hợp lệ (400/422), vượt giới hạn (429, kèm `retryAfter`), lỗi máy chủ (5xx). Lỗi mạng và hết thời gian chờ là lỗi mạng.
+Lỗi HTTP được ném thành lỗi có kiểu, mang `status`, mã lỗi `code` trong thân phản hồi, `message`, `body` và header: xác thực (401), không đủ quyền (403), không tìm thấy (404), xung đột (409), dữ liệu không hợp lệ (400/422), vượt giới hạn (429, kèm `retryAfter`), lỗi máy chủ (5xx). Lỗi mạng và hết thời gian chờ là lỗi mạng. Dịch vụ trả lỗi ở dạng `{"ok":false,"error":"<code>"}`.
 
 ## Giới hạn
 
@@ -82,3 +142,7 @@ SDK được sinh bởi `hitechcloud-sdk-generator` từ [`sdk-manifest.json`](s
 ## Giấy phép
 
 [MIT](LICENSE)
+
+## Tài liệu dự án
+
+[Giấy phép](LICENSE) · [Chính sách bảo mật](SECURITY.md) · [Đóng góp](CONTRIBUTING.md) · [Quy tắc ứng xử](CODE_OF_CONDUCT.md) · [Hỗ trợ](SUPPORT.md) · [Nhật ký thay đổi](CHANGELOG.md)
