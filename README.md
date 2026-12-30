@@ -1,36 +1,32 @@
-> **English** | [Tiếng Việt](README.vi.md)
+<p align="center"><img src="docs/presentation/images/banner-en.png" alt="HiTechCloud eInvoice Connect SDK: Create and publish e-invoices from your software under your own MISA meInvoice account"></p>
 
 # HiTechCloud eInvoice Connect SDK
+
+**English** · [Tiếng Việt](README.vi.md)
+
+Client libraries for HiTechCloud eInvoice Connect, software that links your system to the e-invoice provider account you already hold (MISA meInvoice). For developers of sales, billing or ERP software. You need an API key, a signing secret and at least one allowed IP address. HiTechCloud does not issue invoices for you.
+
+**Showcase**: [features, flow, components](docs/presentation/SHOWCASE.md) · **Overview deck**: [PowerPoint](docs/presentation/hitechcloud-einvoice-sdk-en.pptx), [PDF](docs/presentation/hitechcloud-einvoice-sdk-en.pdf)
+
+<p align="center"><img src="docs/presentation/images/features-en.png" alt="Six calls cover the invoice life: Draft first; Publish on purpose; Status refresh; PDF and XML; 11 generated clients; Requests are signed for you"></p>
+
+## How it works
+
+<p align="center"><img src="docs/presentation/images/flow-en.png" alt="Ping → Create the draft → Publish → Store the file"></p>
+
+## At a glance
 
 [![CI](https://github.com/hitechcloudvn/hitechcloud-einvoice-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/hitechcloudvn/hitechcloud-einvoice-sdk/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Create and publish e-invoices from your own software under YOUR OWN e-invoice provider (MISA meInvoice) account. HiTechCloud only provides the connection software and never issues invoices on your behalf; there is no sandbox — every publish is a real invoice.
-
-Official SDKs for **HiTechCloud eInvoice Connect** in 11 languages: TypeScript, Python, Go, PHP, Java, C#, Ruby, Rust, Kotlin, Swift, Dart. 6 endpoints in 2 groups, all generated from one manifest so every language behaves the same.
-
-| | |
-|---|---|
+| Item | Value |
+| --- | --- |
 | API base URL | `https://einvoice-connect-api.hitechcloud.vn/api/v1` |
 | Authentication | HMAC-SHA256 request signature (`X-Api-Key`, `X-Api-Timestamp`, `X-Api-Nonce`, `X-Api-Signature`) |
 | Portal (keys, settings) | <https://einvoice-connect.hitechcloud.vn> |
 | Documentation | <https://developers.hitechcloud.vn/tai-lieu/giai-phap-hitechcloud-pay-einvoice> |
 | Products | [/giai-phap-hitechcloud-pay-einvoice](https://hitechcloud.vn/giai-phap-hitechcloud-pay-einvoice) |
 | Laravel package | [hitechcloudvn/hitechcloud-einvoice-laravel](https://github.com/hitechcloudvn/hitechcloud-einvoice-laravel) |
-
-## Configuration
-
-| Environment variable | Meaning |
-|---|---|
-| `HITECHCLOUD_EINVOICE_URL` | Base URL (default `https://einvoice-connect-api.hitechcloud.vn/api/v1`) |
-| `HITECHCLOUD_EINVOICE_KEY` | API key (eic_<16 hex> (key id) + 64-hex secret (shown once)) |
-| `HITECHCLOUD_EINVOICE_SECRET` | API secret used to sign requests (never sent over the wire) |
-
-Every option can also be passed to the client constructor. Requests time out after 30 s. `429` responses are retried for every method and `502`/`503`/`504` or network errors only for idempotent requests (GET, or calls marked idempotent), up to 3 times, honouring `Retry-After` and otherwise using exponential backoff with jitter; a requested wait longer than 30 s is returned as an error instead.
-
-**Request signing.** Each attempt sends a fresh timestamp and a random 32-character hex nonce; the signature is lower-case hex HMAC-SHA256, keyed with your secret, of `METHOD\nTARGET\nTIMESTAMP\nNONCE\nBODY_SHA256`, where TARGET is the request path including `/api/v1` plus `?query` when present and BODY_SHA256 is the hex SHA-256 of the exact body bytes. The server allows ±5 minutes of clock skew and rejects reused nonces.
-
-> Mandatory IP allow-list per key (1–10 public CIDR, no wider than /24 IPv4 or /64 IPv6), checked after the signature → 403 ip_not_allowed. Up to 5 keys. All key/timestamp/nonce/signature failures → 401 unauthorized; reused nonce → 401 replayed_nonce.
 
 ## Install
 
@@ -100,6 +96,20 @@ final result = await client.account.ping();
 
 Every language folder ([`typescript/`](typescript/), [`python/`](python/), [`go/`](go/), [`php/`](php/), [`java/`](java/), [`csharp/`](csharp/), [`ruby/`](ruby/), [`rust/`](rust/), [`kotlin/`](kotlin/), [`swift/`](swift/), [`dart/`](dart/)) has its own README, an example and tests.
 
+## Configuration
+
+| Environment variable | Meaning |
+|---|---|
+| `HITECHCLOUD_EINVOICE_URL` | Base URL (default `https://einvoice-connect-api.hitechcloud.vn/api/v1`) |
+| `HITECHCLOUD_EINVOICE_KEY` | API key: key ID `eic_…`; its 64-character hex secret is shown once |
+| `HITECHCLOUD_EINVOICE_SECRET` | API secret used to sign requests (never sent over the wire) |
+
+Every option can also be passed to the client constructor. Requests time out after 30 s. `429` responses are retried for every method and `502`/`503`/`504` or network errors only for idempotent requests (GET, or calls marked idempotent), up to 3 times, honouring `Retry-After` and otherwise using exponential backoff with jitter; a requested wait longer than 30 s is returned as an error instead.
+
+**Request signing.** Each attempt sends a fresh timestamp and a random 32-character hex nonce; the signature is lower-case hex HMAC-SHA256, keyed with your secret, of `METHOD\nTARGET\nTIMESTAMP\nNONCE\nBODY_SHA256`, where TARGET is the request path including `/api/v1` plus `?query` when present and BODY_SHA256 is the hex SHA-256 of the exact body bytes. The server allows ±5 minutes of clock skew and rejects reused nonces.
+
+> Every key has a mandatory IP allow-list: 1 to 10 public CIDR ranges, no wider than /24 for IPv4 or /64 for IPv6. It is checked after the signature (`403 ip_not_allowed`). An account holds up to 5 keys. Key, timestamp, nonce and signature failures all return `401 unauthorized`; a reused nonce returns `401 replayed_nonce`.
+
 ## Endpoints
 
 | Group | Method | Path | Description |
@@ -116,6 +126,7 @@ Call any other path with the generic `request` method of each client.
 ## Errors
 
 HTTP errors raise typed errors carrying `status`, the machine-readable `code` from the response body, `message`, `body` and headers: authentication (401), permission denied (403), not found (404), conflict (409), validation (400/422), rate limit (429, with `retryAfter`) and server errors (5xx). Network failures and timeouts raise a network error. The service returns errors as `{"ok":false,"error":"<code>"}`.
+
 ## Limits
 
 60 requests/min per key, 120/min per source IP; edge 5 req/s per IP (burst 20). Default 300 published invoices/month, ≤200 lines per invoice, ≤500 open drafts. Body ≤ 512,000 bytes.
@@ -131,3 +142,7 @@ The SDKs are generated by `hitechcloud-sdk-generator` from [`sdk-manifest.json`]
 ## License
 
 [MIT](LICENSE)
+
+## Project documents
+
+[License](LICENSE) · [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Support](SUPPORT.md) · [Changelog](CHANGELOG.md)
