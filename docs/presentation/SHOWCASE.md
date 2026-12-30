@@ -14,7 +14,6 @@ Download: [PowerPoint](hitechcloud-einvoice-sdk-en.pptx) · [PDF](hitechcloud-ei
 | --- | --- |
 | Staff copy orders into the invoice portal by hand | Your software creates the draft with the order data |
 | A timeout leaves you unsure if the draft exists | Sending the same ref_id again returns the draft already created |
-| The mobile team and the server team read the API differently | Kotlin, Swift and Dart clients follow the same rules as the server ones |
 | Error handling means comparing status codes by hand | Errors arrive as types: authentication, not found, rate limit and more |
 
 ## Six calls cover the invoice life

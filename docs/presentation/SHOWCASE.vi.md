@@ -14,7 +14,6 @@ Tải về: [PowerPoint](hitechcloud-einvoice-sdk-vi.pptx) · [PDF](hitechcloud-
 | --- | --- |
 | Nhân viên chép đơn hàng vào cổng hoá đơn bằng tay | Phần mềm của bạn tạo hoá đơn nháp từ dữ liệu đơn hàng |
 | Hết thời gian chờ nên không biết hoá đơn nháp đã tạo chưa | Gửi lại cùng ref_id sẽ nhận về đúng bản nháp đã tạo |
-| Nhóm di động và nhóm máy chủ hiểu API mỗi bên một kiểu | Client Kotlin, Swift, Dart theo cùng quy tắc với client phía máy chủ |
 | Xử lý lỗi bằng cách so mã trạng thái từng chỗ | Lỗi có kiểu riêng: xác thực, không tìm thấy, vượt giới hạn và các loại khác |
 
 ## Sáu lời gọi cho cả vòng đời hoá đơn
